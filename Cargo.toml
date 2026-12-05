@@ -1,7 +1,19 @@
 [package]
 name = "road_intersection"
 version = "0.1.0"
-edition = "2024"
+edition = "2021"
+description = "Traffic-light controlled road intersection simulation (macroquad)"
+
+[lib]
+name = "road_intersection"
+path = "src/lib.rs"
+
+[[bin]]
+name = "road_intersection"
+path = "src/main.rs"
 
 [dependencies]
-macroquad = "0.4.16"
+macroquad = "0.4"
+
+[profile.release]
+opt-level = 3
