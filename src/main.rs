@@ -5,7 +5,7 @@ use road_intersection::geometry::*;
 use road_intersection::rng::Rng;
 use road_intersection::sim::Sim;
 
-const STEP: f64 = 1.0 / 120.0;
+const STEP: f64 = 1.0 / 120.0; 
 
 fn window_conf() -> Conf {
     Conf {
@@ -21,21 +21,14 @@ fn window_conf() -> Conf {
 async fn main() {
     let args: Vec<String> = std::env::args().collect();
     let auto = args.iter().any(|a| a == "--auto");
-    let screenshot = args
-        .iter()
-        .position(|a| a == "--screenshot")
-        .and_then(|i| args.get(i + 1))
-        .cloned();
+    let screenshot = args.iter().position(|a| a == "--screenshot").and_then(|i| args.get(i + 1)).cloned();
 
     let mut sim = Sim::new(Rng::from_time().next_u64());
     let mut autopilot = Rng::from_time();
 
     println!("Road intersection - arrows: spawn from S/N/W/E, r: random side, Esc: quit");
     println!("Route colours: right = yellow, straight = blue, left = magenta");
-    println!(
-        "Lane capacity = floor({} / ({} + {})) = {} vehicles",
-        LANE_LENGTH, VEH_LEN, SAFETY_GAP, CAPACITY
-    );
+    println!("Lane capacity = floor({} / ({} + {})) = {} vehicles", LANE_LENGTH, VEH_LEN, SAFETY_GAP, CAPACITY);
 
     if let Some(path) = screenshot {
         for i in 0..(40.0 / STEP) as u32 {
@@ -48,10 +41,7 @@ async fn main() {
         next_frame().await;
         render::draw(&sim);
         get_screen_data().export_png(&path);
-        println!(
-            "saved {path} (spawned {}, passed {})",
-            sim.spawned, sim.passed
-        );
+        println!("saved {path} (spawned {}, passed {})", sim.spawned, sim.passed);
         return;
     }
 
@@ -62,6 +52,7 @@ async fn main() {
         if is_key_pressed(KeyCode::Escape) {
             break;
         }
+    
         if is_key_pressed(KeyCode::Up) {
             sim.try_spawn(Approach::South);
         }
