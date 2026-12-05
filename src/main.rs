@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+mod render;
 
 const STP:f64=1.0/120.0;
 
@@ -9,14 +10,14 @@ fn window_conf() ->Conf{
 #[macroquad::main(window_conf)]
 
 async fn main() {
-    let args:Vec<String>=std::env::args().collect();
-    let auto = args.iter().any(|a| a=="--auto");
+    // let args:Vec<String>=std::env::args().collect();
+    // let auto = args.iter().any(|a| a=="--auto");
 
-    let mut acc=0.0;
-    let mut auto_timer=0.0;
+    // let mut acc=0.0;
+    // let mut auto_timer=0.0;
     loop{
         // next_frame().await;
-        // println!("Hello, world!");
+        // println!("Hello, 900.0!");
 
         if is_key_pressed(KeyCode::Escape){
             break;
@@ -30,12 +31,13 @@ async fn main() {
         // if is_key_pressed(KeyCode::Left){}
         // if is_key_pressed(KeyCode::R){}
 
-        let frame=(get_frame_time() as f64).min(0.1);
-        acc+=frame;
+        // let frame=(get_frame_time() as f64).min(0.1);
+        // acc+=frame;
         // while acc>=STP{
         // }
 
         // if auto{}
-        next_frame().await();
+        render::draw_roads();
+        next_frame().await;
     }
 }
