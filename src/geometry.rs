@@ -87,14 +87,6 @@ impl TurnDirection {
             TurnDirection::Left => (225, 70, 205),
         }
     }
-
-    pub fn color_name(self) -> &'static str {
-        match self {
-            TurnDirection::Right => "yellow",
-            TurnDirection::Straight => "blue",
-            TurnDirection::Left => "magenta",
-        }
-    }
 }
 #[derive(Clone, Copy, Debug)]
 pub struct VehiclePose {
@@ -230,44 +222,4 @@ impl VehiclePath {
         let p = self.spawn_point.add(self.incoming_direction.mul(APPROACH_LEN));
         (p.x, p.y)
     }
-}
-pub fn vehicle_corners(p: VehiclePose) -> [(f64, f64); 4] {
-    let (c, s) = (p.angle.cos(), p.angle.sin());
-    let (hl, hw) = (VEHICLE_LENGTH / 2.0, VEHICLE_WIDTH / 2.0);
-    let mut out = [(0.0, 0.0); 4];
-    for (i, (lx, ly)) in [(hl, hw), (hl, -hw), (-hl, -hw), (-hl, hw)]
-        .iter()
-        .enumerate()
-    {
-        out[i] = (p.x + lx * c - ly * s, p.y + lx * s + ly * c);
-    }
-    out
-}
-pub fn rects_overlap(a: VehiclePose, b: VehiclePose, shrink: f64) -> bool {
-    let ca = vehicle_corners(a);
-    let cb = vehicle_corners(b);
-    for pose in [a, b] {
-        let axes = [
-            (pose.angle.cos(), pose.angle.sin()),
-            (-pose.angle.sin(), pose.angle.cos()),
-        ];
-        for (ax, ay) in axes {
-            let proj = |cs: &[(f64, f64); 4]| {
-                let mut mn = f64::MAX;
-                let mut mx = f64::MIN;
-                for (x, y) in cs {
-                    let v = x * ax + y * ay;
-                    mn = mn.min(v);
-                    mx = mx.max(v);
-                }
-                (mn, mx)
-            };
-            let (start_angle, a1) = proj(&ca);
-            let (b0, b1) = proj(&cb);
-            if a1 - shrink <= b0 || b1 - shrink <= start_angle {
-                return false;
-            }
-        }
-    }
-    true
 }

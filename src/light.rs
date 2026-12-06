@@ -34,10 +34,6 @@ impl TrafficController {
         matches!(self.phase, Phase::Green { current_lane, .. } if current_lane == a.index())
     }
 
-    pub fn is_all_red(&self) -> bool {
-        matches!(self.phase, Phase::AllRed { .. })
-    }
-
     pub fn is_critical(queue: usize) -> bool {
         queue + 1 >= CAPACITY
     }
