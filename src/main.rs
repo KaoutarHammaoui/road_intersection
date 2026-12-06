@@ -2,7 +2,6 @@ mod render;
 
 use macroquad::prelude::*;
 use road_intersection::geometry::*;
-use road_intersection::rng::Rng;
 use road_intersection::sim::Sim;
 
 const STEP: f64 = 1.0 / 120.0; 
@@ -21,29 +20,19 @@ fn window_conf() -> Conf {
 async fn main() {
     let args: Vec<String> = std::env::args().collect();
     let auto = args.iter().any(|a| a == "--auto");
-    let screenshot = args.iter().position(|a| a == "--screenshot").and_then(|i| args.get(i + 1)).cloned();
 
-    let mut sim = Sim::new(Rng::from_time().next_u64());
-    let mut autopilot = Rng::from_time();
+    let seed = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(42);
+    rand::srand(seed);
+
+    let mut sim = Sim::new();
 
     println!("Road intersection - arrows: spawn from S/N/W/E, r: random side, Esc: quit");
     println!("TurnDirection colours: right = yellow, straight = blue, left = magenta");
     println!("Lane capacity = floor({} / ({} + {})) = {} vehicles", LANE_LENGTH, VEHICLE_LENGTH, SAFETY_GAP, CAPACITY);
 
-    if let Some(path) = screenshot {
-        for i in 0..(40.0 / STEP) as u32 {
-            if i % 20 == 0 {
-                sim.try_spawn_random();
-            }
-            sim.step(STEP);
-        }
-        render::draw(&sim);
-        next_frame().await;
-        render::draw(&sim);
-        get_screen_data().export_png(&path);
-        println!("saved {path} (spawned {}, passed {})", sim.spawned, sim.passed);
-        return;
-    }
 
     let mut acc = 0.0;
     let mut auto_timer = 0.0;
@@ -80,7 +69,7 @@ async fn main() {
             auto_timer += frame;
             if auto_timer > 0.6 {
                 auto_timer = 0.0;
-                if autopilot.below(3) != 0 {
+                if rand::gen_range(0, 3) != 0 {
                     sim.try_spawn_random();
                 }
             }

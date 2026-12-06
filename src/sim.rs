@@ -1,6 +1,6 @@
+use macroquad::rand;
 use crate::geometry::*;
 use crate::light::TrafficController;
-use crate::rng::Rng;
 
 #[derive(Clone, Debug)]
 pub struct Vehicle {
@@ -38,19 +38,23 @@ pub struct Sim {
     pub time: f64,
     pub spawned: u64,
     pub passed: u64,
-    rng: Rng,
     next_id: u32,
 }
 
+impl Default for Sim {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Sim {
-    pub fn new(seed: u64) -> Self {
+    pub fn new() -> Self {
         Sim {
             vehicles: Vec::new(),
             controller: TrafficController::new(),
             time: 0.0,
             spawned: 0,
             passed: 0,
-            rng: Rng::new(seed),
             next_id: 0,
         }
     }
@@ -84,7 +88,7 @@ impl Sim {
         {
             return false;
         }
-        let route = TurnDirection::ALL[self.rng.below(3)];
+        let route = TurnDirection::ALL[rand::gen_range(0, TurnDirection::ALL.len())];
         self.vehicles.push(Vehicle {
             id: self.next_id,
             approach: a,
@@ -97,7 +101,7 @@ impl Sim {
         true
     }
     pub fn try_spawn_random(&mut self) -> bool {
-        let spawn_point = self.rng.below(4);
+        let spawn_point = rand::gen_range(0, Direction::ALL.len());
         (0..4).any(|k| self.try_spawn(Direction::ALL[(spawn_point + k) % 4]))
     }
 

@@ -57,9 +57,8 @@ Constants live in `src/geometry.rs` (`VEHICLE_LENGTH = 40`, `SAFETY_GAP = 15`, `
 ```
 src/geometry.rs  layout, lane paths (straight / quarter-circle arcs), collision helpers
 src/light.rs     adaptive traffic-light controller
-src/rng.rs       lightweight xorshift64* PRNG
 src/sim.rs       vehicles, spawning rules, movement, safety distance
-src/lib.rs       library crate exposing geometry, light, rng, and sim
+src/lib.rs       library crate exposing geometry, light, and sim
 src/render.rs    macroquad drawing (cars are rotated rectangles that follow the arcs)
 src/main.rs      window, CLI flags, input, fixed-timestep loop (1/120 s)
 ```
