@@ -7,13 +7,7 @@ use road_intersection::sim::Sim;
 const STEP: f64 = 1.0 / 120.0; 
 
 fn window_conf() -> Conf {
-    Conf {
-        window_title: "Road Intersection".to_owned(),
-        window_width: WINDOW_SIZE as i32,
-        window_height: WINDOW_SIZE as i32,
-        window_resizable: false,
-        ..Default::default()
-    }
+    Conf {window_title: "Road Intersection".to_owned(), window_width: WINDOW_SIZE as i32, window_height: WINDOW_SIZE as i32, window_resizable: false, ..Default::default()}
 }
 
 #[macroquad::main(window_conf)]
@@ -27,13 +21,7 @@ async fn main() {
         .unwrap_or(42);
     rand::srand(seed);
 
-    let mut sim = Sim::new();
-
-    println!("Road intersection - arrows: spawn from S/N/W/E, r: random side, Esc: quit");
-    println!("TurnDirection colours: right = yellow, straight = blue, left = magenta");
-    println!("Lane capacity = floor({} / ({} + {})) = {} vehicles", LANE_LENGTH, VEHICLE_LENGTH, SAFETY_GAP, CAPACITY);
-
-
+    let mut sim = Sim::new();   
     let mut acc = 0.0;
     let mut auto_timer = 0.0;
 
