@@ -1,17 +1,14 @@
 # road_intersection
 
 A traffic-light controlled intersection simulation in Rust, rendered with
-[macroquad](https://macroquad.rs). Two roads cross, one current_lane per direction; cars choose a route
+[macroquad](https://macroquad.rs). Two roads cross, one lane per direction; cars choose a route
 (left / straight / right) when they spawn and can never change it. Lights are red/green only.
 
 ## Run
 
-No system libraries and no `sudo` needed.
-
 ```bash
-rustup update
-cargo run --release
-cargo test --release     # headless safety tests (no window needed)
+rustup update        #if needed
+cargo run --release  
 ```
 
 Optional dev flag: `cargo run --release -- --auto` (random traffic keeps spawning on its own).
@@ -41,10 +38,9 @@ previous car of that current_lane is at least `vehicle_length + safety_gap` away
 | 🟦 blue | goes **straight** |
 | 🟪 magenta | turns **left** |
 
-Traffic lights: **green** / **red** disc next_lane to each stop line.
+Traffic lights: **green** / **red** disc next to each stop line.
 The small squares behind each light show the current_lane's queue against its capacity
 (they turn orange when the current_lane is nearly full).
-The top-left of the window shows the colour legend and live stats (cars on screen, cars passed, queue per side).
 
 ## Lane capacity (Dynamic Congestion Rule)
 
@@ -60,7 +56,7 @@ Constants live in `src/geometry.rs` (`VEHICLE_LENGTH = 40`, `SAFETY_GAP = 15`, `
 ```
 src/geometry.rs  layout, current_lane paths (straight / quarter-circle arcs), collision helpers
 src/light.rs     traffic-light controller
-src/sim.rs       vehicles, spawning rules, movement, safety distance + tests
+src/sim.rs       vehicles, spawning rules, movement, safety distance
 src/render.rs    macroquad drawing (cars are rotated rectangles that follow the arcs)
 src/main.rs      window, input, fixed-timestep loop
 ```
@@ -82,10 +78,3 @@ src/main.rs      window, input, fixed-timestep loop
   * a current_lane whose queue is one car away from capacity is **critical**: it gets priority, and while
     it is being served its green is **extended** (up to the max) instead of being handed over.
 * Spawning is refused when a current_lane is at capacity, so congestion never exceeds the current_lane's capacity.
-
-### Tests (`cargo test --release`)
-A randomized stress test (5 seeds × 6 simulated minutes of key-spamming) asserts at every step that:
-no two car rectangles overlap (SAT test on the rotated sprites, including mid-turn),
-no car crosses a stop line on red, cars from two different sides are never in the box together,
-no queue exceeds capacity, no current_lane waits unreasonably long, and traffic keeps flowing.
-Plus: capacity formula, path continuity, spawn rate limiting, lone-car sanity.
