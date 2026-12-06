@@ -10,8 +10,8 @@ const STEP: f64 = 1.0 / 120.0;
 fn window_conf() -> Conf {
     Conf {
         window_title: "Road Intersection".to_owned(),
-        window_width: WORLD as i32,
-        window_height: WORLD as i32,
+        window_width: WINDOW_SIZE as i32,
+        window_height: WINDOW_SIZE as i32,
         window_resizable: false,
         ..Default::default()
     }
@@ -27,8 +27,8 @@ async fn main() {
     let mut autopilot = Rng::from_time();
 
     println!("Road intersection - arrows: spawn from S/N/W/E, r: random side, Esc: quit");
-    println!("Route colours: right = yellow, straight = blue, left = magenta");
-    println!("Lane capacity = floor({} / ({} + {})) = {} vehicles", LANE_LENGTH, VEH_LEN, SAFETY_GAP, CAPACITY);
+    println!("TurnDirection colours: right = yellow, straight = blue, left = magenta");
+    println!("Lane capacity = floor({} / ({} + {})) = {} vehicles", LANE_LENGTH, VEHICLE_LENGTH, SAFETY_GAP, CAPACITY);
 
     if let Some(path) = screenshot {
         for i in 0..(40.0 / STEP) as u32 {
@@ -54,16 +54,16 @@ async fn main() {
         }
     
         if is_key_pressed(KeyCode::Up) {
-            sim.try_spawn(Approach::South);
+            sim.try_spawn(Direction::South);
         }
         if is_key_pressed(KeyCode::Down) {
-            sim.try_spawn(Approach::North);
+            sim.try_spawn(Direction::North);
         }
         if is_key_pressed(KeyCode::Right) {
-            sim.try_spawn(Approach::West);
+            sim.try_spawn(Direction::West);
         }
         if is_key_pressed(KeyCode::Left) {
-            sim.try_spawn(Approach::East);
+            sim.try_spawn(Direction::East);
         }
         if is_key_pressed(KeyCode::R) {
             sim.try_spawn_random();
